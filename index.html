@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>게임으로 즐기는 사회 | 해냄에듀</title>
+<meta name="description" content="해냄에듀가 만든 사회 수업 게임 모음. 수업 시간에 바로 꺼내 쓰세요.">
+<link rel="stylesheet" href="assets/hub.css">
+<style>
+  .wrap { width: min(1320px, 100% - 40px); margin: 0 auto; }
+
+  .topbar { padding: 22px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: inline-block; line-height: 0; }
+  .brand img { height: 34px; width: auto; }
+  .admin-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border: 2px solid #CFC8B4; border-radius: 999px;
+    font-size: 14px; font-weight: 700; color: var(--ink-soft); text-decoration: none; background: transparent;
+  }
+  .admin-link:hover { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+  .footer img { height: 22px; width: auto; display: block; margin: 0 auto 8px; opacity: .85; }
+
+  /* 폴더 모양 머리말 */
+  .hero { position: relative; margin: 26px 0 54px; padding-top: 58px; }
+  .hero-tabs { position: absolute; top: 0; left: 0; right: 0; height: 64px; }
+  .hero-tab {
+    position: absolute; bottom: 0; height: 58px;
+    border: var(--line); border-bottom: none; border-radius: 20px 20px 0 0;
+  }
+  .hero-tab.t1 { left: 6%; width: 240px; height: 64px; background: var(--paper); z-index: 2;
+    display: grid; place-items: center; font-family: var(--title); font-size: 24px; }
+  .hero-tab.t2 { left: calc(6% + 236px); width: 21%; background: var(--mint); height: 44px; }
+  .hero-tab.t3 { left: calc(6% + 236px + 21%); width: 21%; background: var(--mint); height: 44px; }
+  .hero-tab.t4 { left: calc(6% + 236px + 42%); width: 18%; background: var(--mint); height: 44px; }
+  .hero-folder {
+    position: relative; z-index: 1;
+    background: var(--paper); border: var(--line); border-radius: 26px;
+    box-shadow: 7px 7px 0 var(--ink);
+    padding: clamp(34px, 5vw, 64px) clamp(24px, 5vw, 70px);
+    text-align: center;
+  }
+  /* 탭과 폴더가 이어져 보이게 첫 탭 아래 선을 지운다 */
+  .hero-folder::before {
+    content: ''; position: absolute; top: -3px; left: calc(6% + 3px - 3px); width: 234px; height: 6px;
+    background: var(--paper);
+  }
+  .hero-kicker { margin: 0 0 6px; font-family: var(--title); font-size: clamp(20px, 2.6vw, 30px); }
+  .hero-title {
+    margin: 0; font-family: var(--title); font-weight: 400;
+    font-size: clamp(46px, 8.5vw, 104px); line-height: 1.12; word-break: keep-all;
+  }
+  .hero-title mark {
+    background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%);
+    color: inherit; padding: 0 .06em;
+  }
+  .hero-desc { margin: 18px auto 0; max-width: 560px; font-size: clamp(16px, 1.6vw, 19px); color: var(--ink-soft); word-break: keep-all; }
+  .hero-count { display: inline-flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+  .hero-count span { padding: 4px 14px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; background: var(--cream); }
+  .hero-count b { font-family: var(--title); font-weight: 400; font-size: 1.1em; color: var(--mint-deep); }
+  .doodle { position: absolute; right: 7%; top: 22%; width: clamp(48px, 7vw, 90px); }
+
+  .section-head { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; }
+  .section-head h2 { margin: 0; font-family: var(--title); font-weight: 400; font-size: 28px; }
+  .section-head::after { content: ''; flex: 1; border-top: 3px dashed #CFC8B4; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 34px 28px;
+  }
+
+  .empty { padding: 40px; text-align: center; border: 3px dashed #CFC8B4; border-radius: var(--radius); color: var(--ink-soft); }
+
+  .footer { margin: 70px 0 34px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+
+  @media (max-width: 720px) {
+    .hero-tab.t1 { width: 170px; font-size: 18px; height: 54px; }
+    .hero-tab.t2 { left: calc(6% + 166px); width: 26%; height: 38px; }
+    .hero-tab.t3 { left: calc(6% + 166px + 26%); width: 22%; height: 38px; }
+    .hero-tab.t4 { display: none; }
+    .hero-folder::before { width: 164px; }
+    .hero { padding-top: 50px; }
+    .doodle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap topbar">
+  <a class="brand" href="https://www.hnedu.co.kr" target="_blank" rel="noopener"><img src="assets/hnedu-ci.png" alt="해냄에듀"></a>
+  <a class="admin-link" href="admin.html">🔒 관리자</a>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-tabs" aria-hidden="true">
+      <div class="hero-tab t1">geo game</div>
+      <div class="hero-tab t2"></div>
+      <div class="hero-tab t3"></div>
+      <div class="hero-tab t4"></div>
+    </div>
+    <div class="hero-folder">
+      <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M40 8 L50 38 L82 36 L56 54 L66 86 L40 66 L14 84 L24 52 L2 36 L32 38 Z"
+              fill="none" stroke="#FFE14D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <p class="hero-kicker">수업 시간에 바로 꺼내 쓰는</p>
+      <h1 class="hero-title" id="hero-title">게임으로 즐기는 <mark>사회</mark></h1>
+      <p class="hero-desc">세계 곳곳을 무대로 한 해냄에듀의 사회 수업 게임을 모았어요. 설치 없이 바로 열어 반 전체가 함께 즐길 수 있어요.</p>
+      <div class="hero-count" id="hero-count"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="list-title">
+    <div class="section-head"><h2 id="list-title">게임 목록</h2></div>
+    <div class="grid" id="grid"><p class="empty">게임을 불러오고 있어요…</p></div>
+  </section>
+</main>
+
+<footer class="wrap footer"><img src="assets/hnedu-ci.png" alt="">ⓒ 해냄에듀</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="games.js"></script><!-- 데이터베이스에 연결되지 않을 때 쓰는 백업 목록 -->
+<script src="assets/data.js"></script>
+<script src="assets/hub.js"></script>
+<script>
+  (async function () {
+    var all = (await HubData.loadGames()).games;
+    var list = Hub.visible(all);
+    var grid = document.getElementById('grid');
+
+    grid.innerHTML = list.length
+      ? list.map(function (g, i) { return Hub.cardHTML(g, i + 1); }).join('')
+      : '<p class="empty">곧 첫 게임이 공개돼요!</p>';
+
+    var live = list.filter(function (g) { return g.status === 'live'; }).length;
+    var soon = list.length - live;
+    document.getElementById('hero-count').innerHTML =
+      '<span>지금 플레이 <b>' + live + '</b></span>' +
+      (soon ? '<span>곧 공개 <b>' + soon + '</b></span>' : '');
+
+    Hub.setupDetail(function (id) {
+      return all.filter(function (g) { return g.id === id; })[0];
+    });
+  })();
+</script>
+</body>
+</html>

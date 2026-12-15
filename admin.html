@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자 | 게임으로 즐기는 사회</title>
+<link rel="stylesheet" href="assets/hub.css">
+<style>
+  body { background: #F6F2E7; }
+  .wrap { width: min(1360px, 100% - 32px); margin: 0 auto; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 20px 0; }
+  header.top h1 { margin: 0; font-family: var(--title); font-weight: 400; font-size: 28px; }
+  header.top h1 small { font-family: var(--body); font-size: 15px; color: var(--ink-soft); margin-left: 8px; font-weight: 500; }
+  .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-sm { min-height: 40px; font-size: 14px; padding: 0 14px; }
+  .btn-save { background: var(--yellow); }
+  .dirty-dot { display: none; width: 10px; height: 10px; border-radius: 50%; background: #E2553F; }
+  body.is-dirty .dirty-dot { display: inline-block; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px; align-items: start; padding-bottom: 60px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } .sticky { position: static; } }
+
+  .panel { background: var(--paper); border: var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 24px; }
+  .panel h2 { margin: 0 0 14px; font-family: var(--title); font-weight: 400; font-size: 21px; display: flex; align-items: center; gap: 10px; }
+  .panel h2 .btn { margin-left: auto; }
+
+  /* 게임 목록 */
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: grid; grid-template-columns: 34px 72px 1fr auto auto; gap: 12px; align-items: center;
+         padding: 8px 10px; border: 2px solid #D9D2BF; border-radius: 12px; cursor: pointer; background: #FFFDF7; }
+  .row:hover { border-color: var(--ink); }
+  .row.is-selected { border-color: var(--ink); background: var(--mint-pale); box-shadow: 3px 3px 0 var(--ink); }
+  .row-no { font-family: var(--title); font-size: 18px; text-align: center; }
+  .row img, .row .noimg { width: 72px; aspect-ratio: 16/10; object-fit: cover; border: 2px solid var(--ink); border-radius: 6px; background: #EEE; display: block; }
+  .row-title { font-weight: 700; word-break: keep-all; }
+  .badge { font-size: 12px; font-weight: 900; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
+  .badge.live { background: var(--mint); }
+  .badge.soon { background: var(--yellow); }
+  .badge.hidden { background: #DDD; color: #555; }
+  .row-move { display: flex; gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; font-weight: 900; }
+  .icon-btn:disabled { opacity: .3; cursor: default; }
+  .list-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+  /* 입력 양식 */
+  .form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field > label, .field > .label { font-weight: 900; font-size: 14px; }
+  .field .hint { font-size: 12.5px; color: var(--ink-soft); }
+  .req { color: #D0412B; margin-left: 2px; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px;
+    font: inherit; font-size: 15px; background: var(--paper); color: var(--ink);
+  }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 600px) { .two { grid-template-columns: 1fr; } }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .checks label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid #D9D2BF; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 700; }
+  .checks label:has(input:checked) { border-color: var(--ink); background: var(--mint-pale); }
+  .checks input { accent-color: var(--mint-deep); }
+  .status-opts label:has(input[value=live]:checked) { background: var(--mint); }
+  .status-opts label:has(input[value=soon]:checked) { background: var(--yellow); }
+  .status-opts label:has(input[value=hidden]:checked) { background: #DDD; }
+  .count { text-align: right; font-size: 12px; color: var(--ink-soft); }
+
+  .drop { position: relative; display: grid; place-items: center; aspect-ratio: 16/10; max-width: 420px;
+          border: 3px dashed #BDB5A0; border-radius: 14px; background: #FFFDF7; cursor: pointer; overflow: hidden; text-align: center; color: var(--ink-soft); font-size: 14px; }
+  .drop.is-over { border-color: var(--mint-deep); background: var(--mint-pale); }
+  .drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drop .new-tag { position: absolute; top: 8px; left: 8px; z-index: 1; }
+  .drop input { display: none; }
+
+  .form-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 6px; border-top: 2px dashed #D9D2BF; }
+  .btn-danger { color: #B8331F; }
+
+  .errors { display: none; margin: 0; padding: 12px 16px; border: 2px solid #D0412B; border-radius: 12px; background: #FDECE8; color: #8F2A19; font-size: 14px; }
+  .errors.show { display: block; }
+  .errors ul { margin: 4px 0 0; padding-left: 18px; }
+
+  /* 미리보기 */
+  .sticky { position: sticky; top: 16px; }
+  .preview-card { max-width: 400px; margin: 0 auto; }
+  .preview-note { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 14px 0 0; }
+
+  .guide ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; }
+  .guide code { background: #F1ECDD; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+           background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 999px; font-weight: 700; transition: .2s; z-index: 10; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 로고·로그인 정보 */
+  .top-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .top-ci { height: 30px; width: auto; display: block; }
+  .who { font-size: 13px; color: var(--ink-soft); }
+
+  /* 로그인 화면 */
+  body.locked .app { display: none; }
+  .gate { display: none; min-height: 100vh; place-items: center; padding: 24px 16px; }
+  body.locked .gate { display: grid; }
+  .gate-card { width: min(420px, 100%); background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: 7px 7px 0 var(--ink);
+               padding: 32px 30px 26px; display: grid; gap: 14px; }
+  .gate-ci { height: 40px; width: auto; justify-self: center; margin-bottom: 4px; }
+  .gate-card h1 { margin: 0; text-align: center; font-family: var(--title); font-weight: 400; font-size: 28px; }
+  .gate-desc { margin: -4px 0 4px; text-align: center; font-size: 14px; color: var(--ink-soft); word-break: keep-all; }
+  .gate-card label { display: grid; gap: 6px; font-weight: 900; font-size: 14px; }
+  .gate-card label[hidden] { display: none; }
+  .gate-card input { width: 100%; padding: 12px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; font-size: 16px; }
+  .gate-err { min-height: 1.2em; margin: 0; color: #B8331F; font-size: 14px; font-weight: 700; text-align: center; }
+  .gate-card .btn { width: 100%; min-height: 52px; font-size: 17px; }
+  .gate-back { text-align: center; font-size: 14px; color: var(--ink-soft); }
+
+  /* 관리자 계정 */
+  .acc-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+  .acc-list li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 2px solid #D9D2BF; border-radius: 10px; background: #FFFDF7; font-size: 14px; }
+  .acc-list .acc-name { font-weight: 700; flex: 1; word-break: break-all; }
+  .acc-list .acc-date { color: var(--ink-soft); font-size: 12px; }
+  .acc-list .me { font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 999px; background: var(--mint); border: 2px solid var(--ink); }
+  .acc-form { display: grid; gap: 8px; padding-top: 12px; border-top: 2px dashed #D9D2BF; }
+  .acc-form .label { font-weight: 900; font-size: 14px; }
+  .acc-form input { padding: 9px 12px; }
+  .acc-note { margin: 0; font-size: 12.5px; color: var(--ink-soft); word-break: keep-all; }
+  .acc-err { margin: 0; min-height: 1em; font-size: 13px; color: #B8331F; font-weight: 700; }
+
+  /* 좁은 화면 (휴대폰에서 급히 고칠 때) */
+  @media (max-width: 600px) {
+    .panel { padding: 16px; }
+    .panel h2 { flex-wrap: wrap; }
+    .row { grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 6px; padding: 8px; }
+    .row img, .row .noimg { display: none; }
+    .icon-btn { width: 30px; height: 30px; }
+  }
+
+  /* 로그인 화면 보조 */
+  .gate-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+  .gate-links button { background: none; border: none; padding: 0; color: var(--mint-deep); font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .gate-msg { margin: 0; padding: 12px 14px; border: 2px solid var(--mint-deep); border-radius: 12px; background: var(--mint-pale); font-size: 14px; word-break: keep-all; }
+  .gate-msg[hidden] { display: none; }
+  .setup-warn { margin: 0; padding: 12px 14px; border: 2px solid #D0412B; border-radius: 12px; background: #FDECE8; color: #8F2A19; font-size: 14px; word-break: keep-all; }
+  .src-note { font-size: 12.5px; color: #8F2A19; font-weight: 700; }
+  body.busy { cursor: progress; }
+  body.busy .btn-save { opacity: .6; pointer-events: none; }
+</style>
+</head>
+<body class="locked">
+
+<div class="gate">
+  <form class="gate-card" id="gate-form" novalidate>
+    <img class="gate-ci" src="assets/hnedu-ci.png" alt="해냄에듀">
+    <h1 id="gate-title">관리자 로그인</h1>
+    <p class="gate-desc" id="gate-desc">게임으로 즐기는 사회 관리자만 들어올 수 있어요.</p>
+    <p class="setup-warn" id="setup-warn" hidden></p>
+    <label id="g-email-wrap">아이디 (이메일)<input type="email" id="g-email" autocomplete="username"></label>
+    <label id="g-pw-wrap">비밀번호<input type="password" id="g-pw" autocomplete="current-password"></label>
+    <label id="g-pw2-wrap" hidden>비밀번호 확인<input type="password" id="g-pw2" autocomplete="new-password"></label>
+    <p class="gate-err" id="gate-err" role="alert"></p>
+    <p class="gate-msg" id="gate-msg" role="status" hidden></p>
+    <button type="submit" class="btn btn-play" id="gate-btn">로그인</button>
+    <div class="gate-links" id="gate-links"></div>
+    <a class="gate-back" href="index.html">← 인트로 페이지로</a>
+  </form>
+</div>
+
+<div class="app">
+<header class="wrap top">
+  <div class="top-left">
+    <a href="index.html" title="인트로 페이지로"><img class="top-ci" src="assets/hnedu-ci.png" alt="해냄에듀"></a>
+    <h1>게임 관리 <small>게임으로 즐기는 사회</small></h1>
+    <span class="who" id="who"></span>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn btn-sm" id="logout">로그아웃</button>
+    <a class="btn btn-sm" href="index.html" target="_blank" rel="noopener">인트로 페이지 열기 ↗</a>
+    <button type="button" class="btn btn-sm btn-save" id="save"><span class="dirty-dot" aria-hidden="true"></span>저장하고 바로 반영</button>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <div>
+    <section class="panel">
+      <h2>게임 목록 <button type="button" class="btn btn-sm btn-play" id="add">＋ 새 게임 추가</button></h2>
+      <ul class="rows" id="rows"></ul>
+      <p class="list-note">인트로 페이지에는 '공개 중' 게임이 먼저, '곧 공개' 게임이 그 뒤에 이 순서대로 나와요. '숨김'은 보이지 않아요.</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="form-title">게임 정보</h2>
+      <form class="form" id="form" autocomplete="off" novalidate>
+        <div class="errors" id="errors" role="alert"></div>
+
+        <div class="field">
+          <span class="label">상태<span class="req">*</span></span>
+          <div class="checks status-opts">
+            <label><input type="radio" name="status" value="live"> 공개 중</label>
+            <label><input type="radio" name="status" value="soon"> 곧 공개</label>
+            <label><input type="radio" name="status" value="hidden"> 숨김</label>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="f-title">게임 제목<span class="req">*</span></label>
+            <input type="text" id="f-title" name="title" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="f-id">영문 이름<span class="req">*</span></label>
+            <input type="text" id="f-id" name="id" maxlength="40" placeholder="예: emoji-quiz">
+            <span class="hint">게임을 구분하는 이름이에요. 영어 소문자·숫자·하이픈(-)만 써요.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">썸네일 (게임 첫 화면)<span class="req">*</span></span>
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="f-thumb" accept="image/*">
+            <span id="drop-text">이미지를 끌어다 놓거나 클릭해서 고르세요<br>(캡처 후 Ctrl+V로 붙여 넣어도 돼요)</span>
+          </label>
+          <span class="hint">16:10 비율(960×600)로 자동으로 잘리고 용량이 줄어요.</span>
+        </div>
+
+        <div class="field">
+          <span class="label">연계 과목<span class="req">*</span></span>
+          <div class="checks" id="f-subjects"></div>
+          <input type="text" id="f-subject-extra" placeholder="다른 과목은 여기에 (쉼표로 구분, 예: 세계지리, 여행지리)">
+        </div>
+
+        <div class="field">
+          <span class="label">진행 방식</span>
+          <div class="checks" id="f-modes"></div>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">게임 소개 (자세히 보기 팝업)<span class="req">*</span></label>
+          <textarea id="f-desc" name="description" maxlength="300" placeholder="2~4문장으로 게임 방법과 재미를 소개해 주세요."></textarea>
+          <div class="count" id="desc-count">0 / 300</div>
+        </div>
+
+        <div class="field">
+          <label for="f-url">게임 접속 링크<span class="req" id="url-req">*</span></label>
+          <input type="url" id="f-url" name="url" placeholder="https://">
+          <span class="hint">'공개 중'이면 꼭 넣어요. '곧 공개'일 때는 미리 넣어 둬도 화면에 나오지 않아요.</span>
+        </div>
+
+        <div class="form-foot">
+          <button type="button" class="btn btn-sm btn-danger" id="delete">이 게임 삭제</button>
+          <a class="btn btn-sm" id="test-link" href="#" target="_blank" rel="noopener">링크 확인하기 ↗</a>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="sticky">
+    <section class="panel">
+      <h2>미리보기</h2>
+      <div class="preview-card" id="preview"></div>
+      <p class="preview-note">'자세히 보기'를 누르면 팝업도 미리 볼 수 있어요.</p>
+    </section>
+
+    <section class="panel guide">
+      <h2>반영하는 법</h2>
+      <ol>
+        <li>게임을 고치거나 추가한 뒤 오른쪽 위 <b>저장하고 바로 반영</b>을 눌러요.</li>
+        <li>인트로 페이지를 새로 고치면 바로 바뀌어 있어요.</li>
+      </ol>
+      <p class="acc-note" style="margin-top:10px">저장하지 않고 페이지를 나가면 고친 내용이 사라져요. 저장할 게 있으면 저장 버튼 옆에 빨간 점이 보여요.</p>
+      <p class="acc-note" style="margin-top:6px"><button type="button" class="btn btn-sm" id="backup">백업 파일(games.js) 받기</button></p>
+      <p class="acc-note">데이터베이스에 연결되지 않을 때 인트로 페이지가 대신 보여 주는 목록이에요. 가끔 받아서 깃허브에 올려 두면 좋아요.</p>
+    </section>
+
+    <section class="panel">
+      <h2>관리자 계정</h2>
+      <ul class="acc-list" id="acc-list"></ul>
+      <form class="acc-form" id="acc-form" novalidate autocomplete="off">
+        <span class="label">관리자 추가</span>
+        <input type="email" id="a-email" placeholder="새 관리자 이메일" autocomplete="off">
+        <p class="acc-err" id="acc-err" role="alert"></p>
+        <button type="submit" class="btn btn-sm">관리자 목록에 추가</button>
+        <p class="acc-note">추가한 사람은 로그인 화면의 <b>처음이에요 (계정 만들기)</b>에서 이 이메일로 비밀번호를 정하고, 메일로 온 확인 링크를 누르면 바로 쓸 수 있어요. 목록에 없는 이메일은 계정을 만들 수 없어요.</p>
+      </form>
+      <form class="acc-form" id="pw-form" novalidate autocomplete="off" style="margin-top:14px">
+        <span class="label">내 비밀번호 바꾸기</span>
+        <input type="password" id="p-pw" placeholder="새 비밀번호 (8자 이상)" autocomplete="new-password">
+        <input type="password" id="p-pw2" placeholder="새 비밀번호 확인" autocomplete="new-password">
+        <p class="acc-err" id="pw-err" role="alert"></p>
+        <button type="submit" class="btn btn-sm">비밀번호 바꾸기</button>
+      </form>
+    </section>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="games.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/hub.js"></script>
+<script>
+(function () {
+  var SUBJECTS = ['중학 사회①', '중학 사회②', '통합사회1', '통합사회2'];
+  var MODES = ['개인', '반 전체', '모둠·팀 대항'];
+  var STATUS_LABEL = { live: '공개 중', soon: '곧 공개', hidden: '숨김' };
+  var THUMB_W = 960, THUMB_H = 600;
+  var FIELDS = ['id', 'title', 'thumb', 'subjects', 'modes', 'description', 'url', 'status'];
+
+  var sb = HubData.client;
+  var games = [];           // 화면에서 고치는 목록. 각 항목의 _orig = 데이터베이스에 저장된 영문 이름
+  var removed = [];         // 지울 영문 이름
+  var newThumbs = {};       // id → { dataURL, blob }
+  var selected = -1;
+  var dirty = false;
+  var myEmail = '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = Hub.esc;
+
+  /* ---------- 체크 목록 ---------- */
+  $('f-subjects').innerHTML = SUBJECTS.map(function (s) {
+    return '<label><input type="checkbox" value="' + esc(s) + '"> ' + esc(s) + '</label>';
+  }).join('');
+  $('f-modes').innerHTML = MODES.map(function (s) {
+    return '<label><input type="checkbox" value="' + esc(s) + '"> ' + esc(s) + '</label>';
+  }).join('');
+
+  function cur() { return games[selected]; }
+  function thumbSrc(g) { return (newThumbs[g.id] && newThumbs[g.id].dataURL) || g.thumb || ''; }
+  function previewGame(g) { var c = Object.assign({}, g); c.thumb = thumbSrc(g); return c; }
+  function setDirty(v) { dirty = v; document.body.classList.toggle('is-dirty', v); }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3000);
+  }
+
+  /* ---------- 데이터베이스에서 불러오기 ---------- */
+  async function loadFromDb() {
+    var r = await sb.from('games').select('*').order('sort', { ascending: true });
+    if (r.error) throw r.error;
+    games = r.data.map(function (g) { g._orig = g.id; return g; });
+    removed = []; newThumbs = {};
+    selected = games.length ? Math.min(Math.max(selected, 0), games.length - 1) : -1;
+    setDirty(false); renderAll();
+  }
+
+  /* ---------- 게임 목록 ---------- */
+  function renderRows() {
+    $('rows').innerHTML = games.map(function (g, i) {
+      var src = thumbSrc(g);
+      return '<li class="row' + (i === selected ? ' is-selected' : '') + '" data-i="' + i + '">' +
+        '<span class="row-no">' + (i + 1) + '</span>' +
+        (src ? '<img src="' + esc(src) + '" alt="">' : '<span class="noimg"></span>') +
+        '<span class="row-title">' + esc(g.title || '(제목 없음)') + '</span>' +
+        '<span class="badge ' + g.status + '">' + STATUS_LABEL[g.status] + '</span>' +
+        '<span class="row-move">' +
+          '<button type="button" class="icon-btn" data-up="' + i + '" aria-label="위로" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
+          '<button type="button" class="icon-btn" data-down="' + i + '" aria-label="아래로" ' + (i === games.length - 1 ? 'disabled' : '') + '>↓</button>' +
+        '</span></li>';
+    }).join('') || '<li class="list-note">아직 게임이 없어요. 새 게임을 추가해 보세요.</li>';
+  }
+
+  $('rows').addEventListener('click', function (e) {
+    var up = e.target.closest('[data-up]'), down = e.target.closest('[data-down]');
+    if (up || down) {
+      var i = +(up || down).getAttribute(up ? 'data-up' : 'data-down');
+      var j = up ? i - 1 : i + 1;
+      var tmp = games[i]; games[i] = games[j]; games[j] = tmp;
+      if (selected === i) selected = j; else if (selected === j) selected = i;
+      setDirty(true); renderAll();
+      return;
+    }
+    var row = e.target.closest('.row');
+    if (row) { selected = +row.getAttribute('data-i'); renderAll(); }
+  });
+
+  /* ---------- 입력 양식 ---------- */
+  function fillForm() {
+    var g = cur();
+    $('form').style.display = g ? '' : 'none';
+    $('form-title').textContent = g ? '게임 정보 · ' + (selected + 1) + '번' : '게임 정보';
+    if (!g) return;
+    $('form').querySelectorAll('input[name=status]').forEach(function (r) { r.checked = r.value === g.status; });
+    $('f-title').value = g.title || '';
+    $('f-id').value = g.id || '';
+    $('f-desc').value = g.description || '';
+    $('f-url').value = g.url || '';
+    $('f-subjects').querySelectorAll('input').forEach(function (c) { c.checked = (g.subjects || []).indexOf(c.value) > -1; });
+    $('f-subject-extra').value = (g.subjects || []).filter(function (s) { return SUBJECTS.indexOf(s) < 0; }).join(', ');
+    $('f-modes').querySelectorAll('input').forEach(function (c) { c.checked = (g.modes || []).indexOf(c.value) > -1; });
+    renderDrop(); updateMeta();
+    $('errors').classList.remove('show');
+  }
+
+  function renderDrop() {
+    var g = cur(), src = thumbSrc(g), drop = $('drop');
+    drop.querySelectorAll('img, .new-tag').forEach(function (n) { n.remove(); });
+    $('drop-text').style.visibility = src ? 'hidden' : 'visible';
+    if (src) {
+      var img = new Image(); img.src = src; img.alt = '썸네일 미리보기'; drop.appendChild(img);
+      if (newThumbs[g.id]) { var tag = document.createElement('span'); tag.className = 'badge soon new-tag'; tag.textContent = '새 이미지'; drop.appendChild(tag); }
+    }
+  }
+
+  function updateMeta() {
+    var g = cur();
+    $('desc-count').textContent = (g.description || '').length + ' / 300';
+    $('url-req').style.visibility = g.status === 'live' ? 'visible' : 'hidden';
+    var t = $('test-link');
+    if (/^https?:\/\//.test(g.url || '')) { t.href = g.url; t.removeAttribute('aria-disabled'); }
+    else { t.removeAttribute('href'); t.setAttribute('aria-disabled', 'true'); }
+  }
+
+  function readForm() {
+    var g = cur(); if (!g) return;
+    var oldId = g.id;
+    var st = $('form').querySelector('input[name=status]:checked');
+    g.status = st ? st.value : 'soon';
+    g.title = $('f-title').value.trim();
+    g.id = $('f-id').value.trim().toLowerCase();
+    g.description = $('f-desc').value.trim();
+    g.url = $('f-url').value.trim();
+    var subs = [].slice.call($('f-subjects').querySelectorAll('input:checked')).map(function (c) { return c.value; });
+    $('f-subject-extra').value.split(',').forEach(function (s) { s = s.trim(); if (s && subs.indexOf(s) < 0) subs.push(s); });
+    g.subjects = subs;
+    g.modes = [].slice.call($('f-modes').querySelectorAll('input:checked')).map(function (c) { return c.value; });
+    if (oldId !== g.id && newThumbs[oldId]) { newThumbs[g.id] = newThumbs[oldId]; delete newThumbs[oldId]; }
+  }
+
+  $('form').addEventListener('input', function () {
+    readForm(); setDirty(true); updateMeta(); renderRows(); renderPreview();
+  });
+
+  /* ---------- 썸네일 ---------- */
+  function loadImage(file) {
+    if (!file || !/^image\//.test(file.type)) { toast('이미지 파일만 넣을 수 있어요'); return; }
+    var g = cur(); if (!g) return;
+    if (!g.id) { toast('먼저 영문 이름을 넣어 주세요'); $('f-id').focus(); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = THUMB_W; c.height = THUMB_H;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, THUMB_W, THUMB_H);
+      var s = Math.max(THUMB_W / img.width, THUMB_H / img.height);
+      var w = img.width * s, h = img.height * s;
+      ctx.drawImage(img, (THUMB_W - w) / 2, (THUMB_H - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (blob) {
+        newThumbs[g.id] = { dataURL: c.toDataURL('image/jpeg', 0.85), blob: blob };
+        setDirty(true); renderAll();
+        toast('썸네일을 넣었어요. 저장하면 반영돼요');
+      }, 'image/jpeg', 0.85);
+    };
+    img.src = url;
+  }
+
+  var drop = $('drop');
+  $('f-thumb').addEventListener('change', function (e) { loadImage(e.target.files[0]); e.target.value = ''; });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('f-thumb').click(); } });
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('is-over'); }); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); loadImage(e.dataTransfer.files[0]); });
+  document.addEventListener('paste', function (e) {
+    if (document.body.classList.contains('locked')) return;
+    if (e.target.matches('input, textarea')) return;
+    var item = [].slice.call(e.clipboardData.items || []).filter(function (it) { return /^image\//.test(it.type); })[0];
+    if (item) loadImage(item.getAsFile());
+  });
+
+  /* ---------- 추가·삭제 ---------- */
+  $('add').addEventListener('click', function () {
+    var n = 1; while (games.some(function (g) { return g.id === 'new-game-' + n; })) n++;
+    games.push({ id: 'new-game-' + n, title: '', thumb: '', subjects: ['중학 사회①'], modes: [], description: '', url: '', status: 'soon' });
+    selected = games.length - 1;
+    setDirty(true); renderAll();
+    $('f-title').focus();
+  });
+
+  $('delete').addEventListener('click', function () {
+    var g = cur(); if (!g) return;
+    if (!confirm('"' + (g.title || '제목 없음') + '" 게임을 목록에서 지울까요?\n(저장하면 인트로 페이지에서도 사라져요)')) return;
+    if (g._orig) removed.push(g._orig);
+    delete newThumbs[g.id];
+    games.splice(selected, 1);
+    selected = Math.min(selected, games.length - 1);
+    setDirty(true); renderAll();
+  });
+
+  /* ---------- 미리보기 ---------- */
+  function renderPreview() {
+    var g = cur();
+    $('preview').innerHTML = g ? Hub.cardHTML(previewGame(g), selected + 1) : '';
+  }
+  Hub.setupDetail(function () { var g = cur(); return g && previewGame(g); });
+
+  /* ---------- 저장 ---------- */
+  function validate() {
+    var errs = [], ids = {};
+    games.forEach(function (g, i) {
+      var name = (i + 1) + '번 ' + (g.title || '(제목 없음)');
+      if (!g.title) errs.push(name + ': 제목을 넣어 주세요');
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(g.id || '')) errs.push(name + ': 영문 이름은 소문자·숫자·하이픈만 쓸 수 있어요');
+      else if (ids[g.id]) errs.push(name + ': 영문 이름 "' + g.id + '"이 다른 게임과 겹쳐요');
+      ids[g.id] = true;
+      if (!g.thumb && !newThumbs[g.id]) errs.push(name + ': 썸네일을 넣어 주세요');
+      if (!g.subjects || !g.subjects.length) errs.push(name + ': 연계 과목을 하나 이상 골라 주세요');
+      if (!g.description) errs.push(name + ': 게임 소개를 써 주세요');
+      if (g.status === 'live' && !/^https?:\/\/\S+$/.test(g.url || '')) errs.push(name + ': 공개 중인 게임은 접속 링크(https://…)가 필요해요');
+    });
+    return errs;
+  }
+
+  function showErrors(errs) {
+    var box = $('errors');
+    box.innerHTML = '저장하기 전에 확인해 주세요<ul>' + errs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+    box.classList.add('show');
+    if ($('form').style.display === 'none') { selected = 0; fillForm(); box.classList.add('show'); }
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('save').addEventListener('click', async function () {
+    var errs = validate();
+    if (errs.length) { showErrors(errs); return; }
+    $('errors').classList.remove('show');
+    document.body.classList.add('busy');
+    try {
+      // 1) 새 썸네일 올리기
+      for (var id in newThumbs) {
+        if (!games.some(function (g) { return g.id === id; })) continue;
+        var path = id + '-' + Date.now() + '.jpg';
+        var up = await sb.storage.from('thumbs').upload(path, newThumbs[id].blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+        if (up.error) throw up.error;
+        var pub = sb.storage.from('thumbs').getPublicUrl(path).data.publicUrl;
+        games.forEach(function (g) { if (g.id === id) g.thumb = pub; });
+      }
+      // 2) 영문 이름을 바꾼 게임과 지운 게임은 예전 이름의 행을 지우기
+      var drop = removed.slice();
+      games.forEach(function (g) { if (g._orig && g._orig !== g.id) drop.push(g._orig); });
+      drop = drop.filter(function (id) { return !games.some(function (g) { return g.id === id; }); });
+      if (drop.length) {
+        var del = await sb.from('games').delete().in('id', drop);
+        if (del.error) throw del.error;
+      }
+      // 3) 전체 목록 저장 (순서 포함)
+      var rows = games.map(function (g, i) {
+        var r = {}; FIELDS.forEach(function (f) { r[f] = g[f]; });
+        r.subjects = r.subjects || []; r.modes = r.modes || []; r.url = r.url || '';
+        r.sort = i + 1; r.updated_at = new Date().toISOString();
+        return r;
+      });
+      if (rows.length) {
+        var res = await sb.from('games').upsert(rows, { onConflict: 'id' });
+        if (res.error) throw res.error;
+      }
+      await loadFromDb();
+      toast('저장했어요. 인트로 페이지에 바로 반영돼요');
+    } catch (e) {
+      console.error(e);
+      toast('저장하지 못했어요: ' + friendly(e));
+    } finally {
+      document.body.classList.remove('busy');
+    }
+  });
+
+  /* ---------- 백업 파일 ---------- */
+  $('backup').addEventListener('click', function () {
+    var clean = games.map(function (g) { var r = {}; FIELDS.forEach(function (f) { r[f] = g[f]; }); return r; });
+    var js = 'window.GAMES = ' + JSON.stringify(clean, null, 2) + ';\n';
+    var u = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
+    var a = document.createElement('a'); a.href = u; a.download = 'games.js';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+    if (dirty) toast('저장하지 않은 수정 내용도 백업 파일에 들어갔어요');
+  });
+
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function friendly(e) {
+    var m = (e && (e.message || e.error_description || e.msg)) || String(e);
+    if (/row-level security|permission|not authorized|403/i.test(m)) return '관리자 권한이 없어요';
+    if (/Failed to fetch|NetworkError/i.test(m)) return '인터넷 연결을 확인해 주세요';
+    if (/Invalid API key|No API key/i.test(m)) return 'config.js의 Supabase 키가 맞지 않아요. Publishable key를 다시 복사해 넣어 주세요';
+    if (/Invalid login credentials/i.test(m)) return '아이디 또는 비밀번호가 맞지 않아요';
+    if (/Email not confirmed/i.test(m)) return '메일로 온 확인 링크를 먼저 눌러 주세요';
+    if (/not_in_admin_list|Database error saving new user/i.test(m)) return '관리자 목록에 없는 이메일이에요. 기존 관리자에게 추가를 부탁하세요';
+    if (/already registered|already been registered/i.test(m)) return '이미 계정이 있어요. 로그인하거나 비밀번호 찾기를 써 주세요';
+    if (/Password should be|weak/i.test(m)) return '비밀번호가 너무 쉬워요. 8자 이상으로 섞어서 정해 주세요';
+    if (/rate limit|too many/i.test(m)) return '요청이 너무 많아요. 잠시 뒤에 다시 해 주세요';
+    if (/duplicate key/i.test(m)) return '이미 있는 항목이에요';
+    return m;
+  }
+
+  /* ---------- 관리자 계정 ---------- */
+  async function renderAccounts() {
+    var r = await sb.from('admins').select('email, created_at').order('created_at');
+    if (r.error) { $('acc-list').innerHTML = '<li>목록을 불러오지 못했어요</li>'; return; }
+    $('acc-list').innerHTML = r.data.map(function (a) {
+      var mine = a.email === myEmail;
+      return '<li><span class="acc-name">' + esc(a.email) + '</span>' +
+        (mine ? '<span class="me">나</span>' : '') +
+        '<span class="acc-date">' + esc((a.created_at || '').slice(0, 10)) + '</span>' +
+        '<button type="button" class="icon-btn" data-acc-del="' + esc(a.email) + '" aria-label="' + esc(a.email) + ' 삭제" ' +
+        (mine ? 'disabled title="나 자신은 지울 수 없어요"' : '') + '>×</button></li>';
+    }).join('');
+  }
+
+  $('acc-list').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-acc-del]'); if (!b || b.disabled) return;
+    var email = b.getAttribute('data-acc-del');
+    if (!confirm(email + ' 을(를) 관리자 목록에서 지울까요?\n지우면 바로 관리자 권한이 사라져요.')) return;
+    var r = await sb.from('admins').delete().eq('email', email);
+    if (r.error) { toast('지우지 못했어요: ' + friendly(r.error)); return; }
+    toast('관리자 목록에서 지웠어요'); renderAccounts();
+  });
+
+  $('acc-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = $('a-email').value.trim().toLowerCase();
+    $('acc-err').textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('acc-err').textContent = '이메일 형식으로 입력해 주세요.'; return; }
+    var r = await sb.from('admins').insert({ email: email });
+    if (r.error) { $('acc-err').textContent = friendly(r.error); return; }
+    $('a-email').value = '';
+    toast('추가했어요. 그분께 계정 만들기를 안내해 주세요'); renderAccounts();
+  });
+
+  $('pw-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var pw = $('p-pw').value;
+    $('pw-err').textContent = '';
+    if (pw.length < 8) { $('pw-err').textContent = '비밀번호는 8자 이상으로 정해 주세요.'; return; }
+    if (pw !== $('p-pw2').value) { $('pw-err').textContent = '비밀번호 확인이 맞지 않아요.'; return; }
+    var r = await sb.auth.updateUser({ password: pw });
+    if (r.error) { $('pw-err').textContent = friendly(r.error); return; }
+    $('p-pw').value = $('p-pw2').value = '';
+    toast('비밀번호를 바꿨어요');
+  });
+
+  /* ---------- 로그인 화면 ---------- */
+  var mode = 'login';
+  var MODES_UI = {
+    login:  { title: '관리자 로그인', desc: '게임으로 즐기는 사회 관리자만 들어올 수 있어요.', email: true, pw: true, pw2: false, btn: '로그인',
+              links: [['signup', '처음이에요 (계정 만들기)'], ['reset', '비밀번호를 잊었어요']] },
+    signup: { title: '관리자 계정 만들기', desc: '관리자 목록에 추가된 이메일로만 만들 수 있어요. 만든 뒤 메일로 온 확인 링크를 눌러 주세요.', email: true, pw: true, pw2: true, btn: '계정 만들기',
+              links: [['login', '← 로그인으로']] },
+    reset:  { title: '비밀번호 찾기', desc: '이메일로 비밀번호를 다시 정하는 링크를 보내 드려요.', email: true, pw: false, pw2: false, btn: '링크 보내기',
+              links: [['login', '← 로그인으로']] },
+    newpw:  { title: '새 비밀번호 정하기', desc: '앞으로 쓸 새 비밀번호를 정해 주세요.', email: false, pw: true, pw2: true, btn: '비밀번호 저장',
+              links: [] }
+  };
+
+  function setMode(m) {
+    mode = m;
+    var ui = MODES_UI[m];
+    $('gate-title').textContent = ui.title;
+    $('gate-desc').textContent = ui.desc;
+    $('g-email-wrap').hidden = !ui.email;
+    $('g-pw-wrap').hidden = !ui.pw;
+    $('g-pw2-wrap').hidden = !ui.pw2;
+    $('g-pw').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
+    $('g-pw').placeholder = m === 'login' ? '' : '8자 이상';
+    $('gate-btn').textContent = ui.btn;
+    $('gate-links').innerHTML = ui.links.map(function (l) { return '<button type="button" data-mode="' + l[0] + '">' + esc(l[1]) + '</button>'; }).join('');
+    $('gate-err').textContent = '';
+    $('gate-msg').hidden = true;
+    $('g-pw').value = $('g-pw2').value = '';
+  }
+
+  $('gate-links').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (b) setMode(b.getAttribute('data-mode'));
+  });
+
+  function pageUrl() { return location.origin + location.pathname; }
+
+  function gateMessage(text) { $('gate-msg').textContent = text; $('gate-msg').hidden = false; }
+
+  $('gate-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!sb) return;
+    var err = $('gate-err'), btn = $('gate-btn');
+    var email = $('g-email').value.trim().toLowerCase(), pw = $('g-pw').value;
+    err.textContent = ''; $('gate-msg').hidden = true;
+    if (MODES_UI[mode].email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = '이메일 형식으로 입력해 주세요.'; return; }
+    if (MODES_UI[mode].pw && !pw) { err.textContent = '비밀번호를 입력해 주세요.'; return; }
+    if (MODES_UI[mode].pw2) {
+      if (pw.length < 8) { err.textContent = '비밀번호는 8자 이상으로 정해 주세요.'; return; }
+      if (pw !== $('g-pw2').value) { err.textContent = '비밀번호 확인이 맞지 않아요.'; return; }
+    }
+    btn.disabled = true;
+    var label = btn.textContent; btn.textContent = '잠시만요…';
+    try {
+      var r;
+      if (mode === 'login') {
+        r = await sb.auth.signInWithPassword({ email: email, password: pw });
+        if (r.error) throw r.error;
+        await enter(r.data.session);
+      } else if (mode === 'signup') {
+        r = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: pageUrl() } });
+        if (r.error) throw r.error;
+        if (r.data.session) { await enter(r.data.session); }
+        else { setMode('login'); $('g-email').value = email; gateMessage('확인 메일을 보냈어요. 메일의 링크를 누르면 이 페이지로 돌아와 로그인돼요.'); }
+      } else if (mode === 'reset') {
+        r = await sb.auth.resetPasswordForEmail(email, { redirectTo: pageUrl() });
+        if (r.error) throw r.error;
+        gateMessage('비밀번호를 다시 정하는 링크를 메일로 보냈어요. (관리자 계정이 있는 이메일에만 도착해요)');
+      } else if (mode === 'newpw') {
+        r = await sb.auth.updateUser({ password: pw });
+        if (r.error) throw r.error;
+        var s = await sb.auth.getSession();
+        toast('새 비밀번호를 저장했어요');
+        await enter(s.data.session);
+      }
+    } catch (ex) {
+      err.textContent = friendly(ex);
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+
+  async function enter(session) {
+    if (!session) return;
+    var chk = await sb.rpc('is_admin');
+    if (chk.error || !chk.data) {
+      await sb.auth.signOut();
+      setMode('login');
+      $('gate-err').textContent = '관리자 목록에 없는 계정이에요. 기존 관리자에게 추가를 부탁하세요.';
+      return;
+    }
+    myEmail = (session.user.email || '').toLowerCase();
+    $('who').textContent = myEmail + ' 로그인 중';
+    document.body.classList.remove('locked');
+    try { await loadFromDb(); } catch (e) { toast('게임 목록을 불러오지 못했어요: ' + friendly(e)); }
+    renderAccounts();
+  }
+
+  $('logout').addEventListener('click', async function () {
+    if (dirty && !confirm('저장하지 않은 수정 내용이 있어요. 그래도 로그아웃할까요?')) return;
+    setDirty(false);
+    await sb.auth.signOut();
+    location.replace(pageUrl());
+  });
+
+  function renderAll() { renderRows(); fillForm(); renderPreview(); }
+
+  /* ---------- 시작 ---------- */
+  setMode('login');
+  if (!sb) {
+    var w = $('setup-warn');
+    w.textContent = window.supabase
+      ? '아직 데이터베이스가 연결되지 않았어요. config.js에 Supabase 키를 넣어 주세요.'
+      : '로그인 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
+    w.hidden = false;
+    $('gate-btn').disabled = true;
+    return;
+  }
+  sb.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') { document.body.classList.add('locked'); setMode('newpw'); }
+  });
+  sb.auth.getSession().then(function (r) {
+    if (mode === 'newpw') return;
+    if (r.data.session) enter(r.data.session);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Supabase 무료 프로젝트가 오래 쓰이지 않아 멈추지 않도록 사흘마다 게임 목록을 한 번 읽어요.
+# 연결 정보는 config.js에서 읽어 오므로 따로 넣을 것이 없어요.
+name: Supabase 깨우기
+
+on:
+  schedule:
+    - cron: '17 0 */3 * *'   # 사흘마다 한국 시간 오전 9시 17분쯤 (UTC 0시 17분)
+  workflow_dispatch:          # Actions 탭에서 'Run workflow'로 바로 실행할 수도 있어요
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 게임 목록 한 번 읽기
+        run: |
+          URL=$(grep -o "supabaseUrl: *'[^']*'" config.js | sed "s/.*'\(.*\)'/\1/")
+          KEY=$(grep -o "supabaseKey: *'[^']*'" config.js | sed "s/.*'\(.*\)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "config.js에서 Supabase 주소나 키를 찾지 못했어요." && exit 1
+          fi
+          for i in 1 2 3; do
+            CODE=$(curl -s -o result.json -w "%{http_code}" "$URL/rest/v1/games?select=id&limit=1" -H "apikey: $KEY")
+            if [ "$CODE" = "200" ]; then
+              echo "정상: Supabase가 깨어 있어요 (HTTP $CODE)."
+              exit 0
+            fi
+            echo "시도 $i 실패 (HTTP $CODE): $(cat result.json)"
+            sleep 20
+          done
+          echo "Supabase에 연결하지 못했어요. 대시보드에서 프로젝트가 멈췄는지(Paused) 확인해 주세요."
+          exit 1
