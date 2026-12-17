@@ -5,7 +5,7 @@
 
   function feedbackLink(label, cls) {
     return '<a class="btn btn-feedback ' + (cls || '') + '" href="' + FEEDBACK_URL + '" target="_blank" rel="noopener">' +
-      '<span aria-hidden="true">💬</span> ' + label + '</a>';
+      '<img class="kakao-ico" src="assets/kakao.svg" alt="" aria-hidden="true">' + label + '</a>';
   }
 
   function esc(s) {
@@ -76,7 +76,7 @@
           playButton(g) +
         '</div>' +
         '<p class="detail-feedback">써 보신 소감이나 고칠 점이 있나요? ' +
-          '<a href="' + FEEDBACK_URL + '" target="_blank" rel="noopener">💬 이 게임에 대한 의견 보내기</a></p>' +
+          '<a href="' + FEEDBACK_URL + '" target="_blank" rel="noopener"><img class="kakao-ico" src="assets/kakao.svg" alt="" aria-hidden="true">이 게임에 대한 의견 보내기</a></p>' +
       '</div>';
   }
 
