@@ -1,5 +1,13 @@
 /* 인트로 페이지와 관리자 페이지가 함께 쓰는 카드·팝업 그리기 */
 (function () {
+  /* 의견 보내기: 해냄에듀 사회 카카오톡 채널 1:1 채팅 */
+  var FEEDBACK_URL = 'https://pf.kakao.com/_SWWBX/chat';
+
+  function feedbackLink(label, cls) {
+    return '<a class="btn btn-feedback ' + (cls || '') + '" href="' + FEEDBACK_URL + '" target="_blank" rel="noopener">' +
+      '<span aria-hidden="true">💬</span> ' + label + '</a>';
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -67,6 +75,8 @@
         '<div class="detail-actions">' +
           playButton(g) +
         '</div>' +
+        '<p class="detail-feedback">써 보신 소감이나 고칠 점이 있나요? ' +
+          '<a href="' + FEEDBACK_URL + '" target="_blank" rel="noopener">💬 이 게임에 대한 의견 보내기</a></p>' +
       '</div>';
   }
 
@@ -94,5 +104,5 @@
     return dlg;
   }
 
-  window.Hub = { esc: esc, visible: visible, cardHTML: cardHTML, detailHTML: detailHTML, setupDetail: setupDetail };
+  window.Hub = { FEEDBACK_URL: FEEDBACK_URL, feedbackLink: feedbackLink, esc: esc, visible: visible, cardHTML: cardHTML, detailHTML: detailHTML, setupDetail: setupDetail };
 })();

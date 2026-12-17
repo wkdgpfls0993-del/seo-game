@@ -209,6 +209,14 @@ a { color: inherit; }
 .detail-actions { display: flex; gap: 10px; margin-top: 4px; }
 .detail-actions .btn { flex: 1; min-height: 54px; font-size: 18px; }
 
+/* ---------- 의견 보내기 (카카오톡 채널) ---------- */
+.btn-feedback { background: #FEE500; color: #191919; }
+.detail-feedback {
+  margin: 2px 0 0; padding-top: 12px; border-top: 2px dashed #E3DDCB;
+  font-size: 14px; color: var(--ink-soft); text-align: center; word-break: keep-all;
+}
+.detail-feedback a { color: var(--ink); font-weight: 900; text-underline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

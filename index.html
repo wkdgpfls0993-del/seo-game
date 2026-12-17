@@ -71,6 +71,23 @@
 
   .empty { padding: 40px; text-align: center; border: 3px dashed #CFC8B4; border-radius: var(--radius); color: var(--ink-soft); }
 
+  .top-links { display: flex; align-items: center; gap: 8px; }
+  .top-feedback { min-height: 38px; padding: 0 14px; font-size: 14px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+
+  .feedback-box {
+    margin-top: 56px; padding: 26px 30px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px 24px; flex-wrap: wrap;
+    background: var(--paper); border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .feedback-box h2 { margin: 0 0 4px; font-family: var(--title); font-weight: 400; font-size: 24px; }
+  .feedback-box p { margin: 0; color: var(--ink-soft); word-break: keep-all; }
+  .feedback-box .btn { min-height: 54px; font-size: 17px; padding: 0 24px; }
+  @media (max-width: 720px) {
+    .top-feedback .label-long { display: none; }
+    .feedback-box { padding: 22px 20px; }
+    .feedback-box .btn { width: 100%; }
+  }
+
   .footer { margin: 70px 0 34px; text-align: center; color: var(--ink-soft); font-size: 14px; }
 
   @media (max-width: 720px) {
@@ -88,7 +105,10 @@
 
 <header class="wrap topbar">
   <a class="brand" href="https://www.hnedu.co.kr" target="_blank" rel="noopener"><img src="assets/hnedu-ci.png" alt="해냄에듀"></a>
-  <a class="admin-link" href="admin.html">🔒 관리자</a>
+  <div class="top-links">
+    <a class="btn btn-feedback top-feedback" href="https://pf.kakao.com/_SWWBX/chat" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> 의견 보내기</a>
+    <a class="admin-link" href="admin.html">🔒 관리자</a>
+  </div>
 </header>
 
 <main class="wrap">
@@ -114,6 +134,14 @@
   <section aria-labelledby="list-title">
     <div class="section-head"><h2 id="list-title">게임 목록</h2></div>
     <div class="grid" id="grid"><p class="empty">게임을 불러오고 있어요…</p></div>
+  </section>
+
+  <section class="feedback-box" aria-labelledby="feedback-title">
+    <div>
+      <h2 id="feedback-title">게임, 수업에서 써 보셨나요?</h2>
+      <p>좋았던 점, 고칠 점, 이런 게임이 있으면 좋겠다는 아이디어까지 해냄에듀 사회 카카오톡 채널로 들려주세요.</p>
+    </div>
+    <a class="btn btn-feedback" href="https://pf.kakao.com/_SWWBX/chat" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> 게임에 대한 의견 보내기</a>
   </section>
 </main>
 
