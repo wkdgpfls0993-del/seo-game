@@ -111,10 +111,11 @@ a { color: inherit; }
 
 .card-title {
   margin: 0;
-  font-family: var(--title);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1.25;
+  font-family: var(--body);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   word-break: keep-all;
 }
 
@@ -201,7 +202,7 @@ a { color: inherit; }
 }
 
 .detail-body { padding: 22px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
-.detail-title { margin: 0; font-family: var(--title); font-weight: 400; font-size: 30px; line-height: 1.2; word-break: keep-all; }
+.detail-title { margin: 0; font-family: var(--body); font-weight: 900; font-size: 26px; line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; }
 .detail-desc { margin: 0; font-size: 17px; word-break: keep-all; }
 .detail-meta { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 0; }
 .detail-meta dt { font-weight: 900; font-size: 14px; color: var(--ink-soft); }
